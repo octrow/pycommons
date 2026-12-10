@@ -249,7 +249,10 @@ class _RedactFilter(logging.Filter):
         self._pattern = pattern
 
     def filter(self, record: logging.LogRecord) -> logging.LogRecord:
-        msg = record.getMessage()
+        try:
+            msg = record.getMessage()
+        except (TypeError, ValueError, KeyError):
+            return record  # malformed call: let the handler report it, as without redact
         exc_text = record.exc_text
         if record.exc_info and not exc_text:
             exc_text = logging.Formatter().formatException(record.exc_info)

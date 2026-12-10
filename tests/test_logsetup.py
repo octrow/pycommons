@@ -360,3 +360,20 @@ def test_redact_false_keeps_values(tmp_path, monkeypatch):
     for h in handlers("pkgtest.za"):
         h.flush()
     assert "s3cr3t-value-123" in path.read_text(encoding="utf-8")
+
+
+def test_redact_filter_passes_a_malformed_record_through():
+    """A bad format/args pair must not raise out of the filter."""
+    rec = logging.LogRecord("pkgtest.zb", logging.INFO, __file__, 1, "%d items", ("x",), None)
+    assert logsetup._redact_filter().filter(rec) is rec
+
+
+def test_malformed_log_call_does_not_crash_with_redact(tmp_path):
+    path = setup_logging("pkgtest.zc", tmp_path, console_level=None)
+    log = logging.getLogger("pkgtest.zc")
+    fmt = "%d items"
+    log.info(fmt, "x")
+    log.info("after")
+    for h in handlers("pkgtest.zc"):
+        h.flush()
+    assert "after" in path.read_text(encoding="utf-8")
