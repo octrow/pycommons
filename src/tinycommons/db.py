@@ -33,7 +33,11 @@ def open_sqlite_db(path: str | Path = "cache.db", schema_sql: str = "") -> sqlit
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     if schema_sql:
-        conn.executescript(schema_sql)
+        try:
+            conn.executescript(schema_sql)
+        except BaseException:
+            conn.close()
+            raise
     return conn
 
 
