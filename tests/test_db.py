@@ -94,3 +94,20 @@ def test_session_closes_the_connection(tmp_path):
         pass
     with pytest.raises(sqlite3.ProgrammingError):
         conn.execute("SELECT 1")
+
+
+def test_bad_schema_closes_connection_and_reraises(tmp_path, monkeypatch):
+    real_connect = sqlite3.connect
+    opened = []
+
+    def spy(*a, **kw):
+        conn = real_connect(*a, **kw)
+        opened.append(conn)
+        return conn
+
+    monkeypatch.setattr(sqlite3, "connect", spy)
+    with pytest.raises(sqlite3.OperationalError):
+        open_sqlite_db(tmp_path / "c.db", "CREATE TABL x")
+    assert len(opened) == 1
+    with pytest.raises(sqlite3.ProgrammingError):
+        opened[0].execute("SELECT 1")
