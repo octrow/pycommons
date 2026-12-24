@@ -38,7 +38,10 @@ def load_env(
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)
-        env[k.strip()] = v.strip()
+        k = k.strip()
+        if not k:
+            continue
+        env[k] = v.strip()
     if override_os_environ:
         os.environ.update(env)
     return env
