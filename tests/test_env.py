@@ -97,3 +97,9 @@ def test_override_os_environ_skips_empty_key(tmp_path, monkeypatch):
     assert env == {"PYCOMMONS_TEST_KEY": "1"}
     assert os.environ["PYCOMMONS_TEST_KEY"] == "1"
     monkeypatch.delenv("PYCOMMONS_TEST_KEY", raising=False)
+
+
+def test_leading_bom_is_not_part_of_first_key(tmp_path):
+    p = tmp_path / ".env"
+    p.write_bytes(b"\xef\xbb\xbfKEY=val\nOTHER=2\n")
+    assert load_env(p) == {"KEY": "val", "OTHER": "2"}
