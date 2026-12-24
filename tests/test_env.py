@@ -86,3 +86,14 @@ def test_utf8_values(tmp_path):
     p = tmp_path / ".env"
     p.write_text("CITY=Алматы\n", encoding="utf-8")
     assert load_env(p)["CITY"] == "Алматы"
+
+
+def test_override_os_environ_skips_empty_key(tmp_path, monkeypatch):
+    p = tmp_path / ".env"
+    p.write_text("=foo\n  =bar\nPYCOMMONS_TEST_KEY=1\n", encoding="utf-8")
+    monkeypatch.delenv("PYCOMMONS_TEST_KEY", raising=False)
+
+    env = load_env(p, override_os_environ=True)
+    assert env == {"PYCOMMONS_TEST_KEY": "1"}
+    assert os.environ["PYCOMMONS_TEST_KEY"] == "1"
+    monkeypatch.delenv("PYCOMMONS_TEST_KEY", raising=False)
